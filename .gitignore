@@ -20,6 +20,7 @@ build/
 
 # Maven
 target/
+lprog/src/main/c/flight_tester/bin/
 *.class
 *.jar
 *.war

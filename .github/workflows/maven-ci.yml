@@ -1,4 +1,4 @@
-name: AlSafe CI Build
+name: AISafe CI
 
 on:
   push:
@@ -8,35 +8,51 @@ on:
   schedule:
     - cron: '0 2 * * *'
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build and Test
+  java:
+    name: ${{ matrix.module }}
     runs-on: ubuntu-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: eapli.base
+          - module: lprog
+            args: -Pwith-c
+          - module: aisafe-logging-server
+          - module: aisafe-flight-control
+            prepare: mvn -B install -DskipTests -pl lprog -am
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           java-version: '21'
-          distribution: 'temurin'
+          distribution: temurin
           cache: maven
-
-      - name: Build and Run Tests with Maven
-        run: mvn -B clean verify --file eapli.base/pom.xml
-
-      - name: Publicar Relatórios de Testes (Surefire)
+      - name: Install required modules
+        if: matrix.prepare
+        run: ${{ matrix.prepare }}
+      - name: Build and test
+        run: mvn -B clean verify ${{ matrix.args }} --file ${{ matrix.module }}/pom.xml
+      - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: relatorios-testes
-          path: 'eapli.base/**/target/surefire-reports/*.xml'
+          name: reports-${{ matrix.module }}
+          if-no-files-found: ignore
+          path: |
+            ${{ matrix.module }}/**/target/surefire-reports/*.xml
+            ${{ matrix.module }}/**/target/site/jacoco/
 
-      - name: Publicar Métricas de Cobertura (JaCoCo)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: relatorio-cobertura
-          path: 'eapli.base/**/target/site/jacoco/'
+  c:
+    name: C components
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the SCOMP simulator
+        run: make -C scomp
+      - name: Test the flight tester
+        run: make -C lprog/src/main/c/flight_tester test
