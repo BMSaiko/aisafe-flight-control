@@ -1,6 +1,6 @@
 # Setup — AISafe Flight Control Platform
 
-> Documentation added in 2026 (portfolio). Commands were **not tested** (this machine has no JDK, Maven or GCC). Everything is read from the POMs, scripts, CI workflow and the team's READMEs. Portuguese version: [SETUP.pt.md](SETUP.pt.md).
+> Documentation added in 2026 (portfolio). The Java builds and tests, the C flight tester and the SCOMP build were run on Linux with JDK 21 in December 2026. The run commands, Windows scripts and cloud scripts were **not tested**; they are read from the POMs, scripts and the team's READMEs. Portuguese version: [SETUP.pt.md](SETUP.pt.md).
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ Database: embedded **H2 file database** (`./database/aisafe`), created automatic
 
 ```bash
 cd aisafe-flight-control
-mvn clean install                      # root POM: eapli.base + lprog (ANTLR grammar)
+mvn clean install -Pwith-c             # root POM: eapli.base + lprog (ANTLR grammar and C tester)
 cd aisafe-flight-control && mvn clean install
 cd ../scomp && make                    # C simulator
 ```
@@ -58,10 +58,12 @@ Other scenarios are in `scomp/config/` (`collisions.cfg`, `invalid_params.cfg`, 
 ## Tests
 
 ```bash
-cd aisafe-flight-control && mvn test     # ~880 JUnit 5 test methods across the AISafe modules
+(cd lprog && mvn test -Pwith-c)          # 93 tests; the profile builds the C flight tester they call
+(cd aisafe-logging-server && mvn test)   # 39 tests
+(cd aisafe-flight-control && mvn test)   # 751 tests; needs lprog installed by the root build
 ```
 
-Not run. The CI workflow runs tests only for `eapli.base` ([INDEX §3](INDEX.md#3-tests-and-ci)). The C simulator has no automated tests.
+All of them pass (December 2026). Without `-Pwith-c`, three `FlightPlanTestRunnerTest` tests fail because the C binary is missing. CI runs the same suites ([INDEX §3](INDEX.md#3-tests-and-ci)). The SCOMP simulator has no automated tests.
 
 ## Diagrams
 

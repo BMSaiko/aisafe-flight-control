@@ -41,21 +41,21 @@ Ids cited in the code but without a documentation folder: **US044, US086** (logg
 
 ## 3. Tests and CI
 
-- **CI** ([maven-ci.yml](../.github/workflows/maven-ci.yml)): on push/PR to `master`/`main` and nightly (02:00 UTC), JDK 21, runs `mvn -B clean verify --file eapli.base/pom.xml` and uploads Surefire and JaCoCo reports. It builds **`eapli.base` only** (the example framework), not `aisafe-flight-control`, `lprog`, `aisafe-logging-server` or `scomp` (finding 3).
+- **CI** ([maven-ci.yml](../.github/workflows/maven-ci.yml)): on push/PR to `master`/`main` and nightly (02:00 UTC), JDK 21. Parallel jobs verify `eapli.base`, `lprog` (with the C flight tester), `aisafe-logging-server` and `aisafe-flight-control`, and build `scomp`. Surefire and JaCoCo reports are uploaded.
 - **Java**: ~880 test methods in the AISafe modules (above). Acceptance-style tests exist for the back-office (8 tracked files with "acceptance" in the name).
-- **C**: no automated tests; `scomp/config/*.cfg` are scenario inputs (collisions, stress, invalid parameters) used by hand ([README-sprint3 §4](../scomp/README-sprint3.md)).
+- **C**: the `lprog` flight tester has its own checks (`make test`); `scomp` has no automated tests; `scomp/config/*.cfg` are scenario inputs (collisions, stress, invalid parameters) used by hand ([README-sprint3 §4](../scomp/README-sprint3.md)).
 
 ## 4. Verified findings
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | The project README sends readers to `docs/readme.md`; no such file exists in `docs/` | `ls docs/*.md` |
+| 1 | Fixed in December 2026: the project README pointed to `docs/readme.md`, which does not exist; it now links to this index | README |
 | 2 | The documentation of the same story id is split across two trees: `docs/us_107`, `us_111`, `us_112` and `scomp/docs/us_107`, `us_111`, `us_112` have different content | `diff` |
-| 3 | CI only builds `eapli.base`; the AISafe Java modules, the ANTLR grammar and the C simulator are not built or tested in the pipeline | `maven-ci.yml` |
+| 3 | Fixed in December 2026: CI only built `eapli.base`; it now covers the AISafe Java modules, the ANTLR grammar and both C components | `maven-ci.yml` |
 | 4 | The persistence unit uses a file-based H2 database (`jdbc:h2:./database/aisafe`) with `hibernate.hbm2ddl.auto=create`, i.e. the schema is re-created on every start; user `sa` | `aisafe.persistence.impl/.../persistence.xml` |
 | 5 | The cloud scripts default to the team's ISEP cloud VM (host name and IP, reachable only on the university VPN); passwords come from the DEI Cloud panel and are not stored | `scripts/run-cloud.sh`, `deploy-to-cloud.sh` |
 | 6 | `libs/` is empty (the README says `libs/*.jar` were left out) and one test file with a very long path was not checked out on Windows, so Windows builds lack it | README notes, `ls libs` |
-| 7 | `eapli.base` is a copy of the course example framework (`exemplo.*` modules) rather than the project's own code; it is what CI exercises | `eapli.base/` |
+| 7 | `eapli.base` is a copy of the course example framework (`exemplo.*` modules) rather than the project's own code | `eapli.base/` |
 | 8 | SCOMP Sprint 3 reports two outputs (per-process US109 report and per-thread US111 report) and linear interpolation between waypoints instead of the physics formulas in the requirements; both are stated by the team as known limitations | [README-sprint3](../scomp/README-sprint3.md) §3 |
 | 9 | Text is a mix of English and Portuguese (SCOMP notes and meeting minutes are largely Portuguese) | files |
 | 10 | Several Markdown files use CRLF line endings (the READMEs and the glossary, for example) while `.gitattributes` has `* text=auto`, which is why Git reports LF→CRLF warnings on Windows | `.gitattributes`, `grep -c $''` |
@@ -64,8 +64,6 @@ Ids cited in the code but without a documentation folder: **US044, US086** (logg
 
 | Priority | Improvement | Effort |
 |---|---|---|
-| P1 | Point the CI at the AISafe modules (`mvn -B verify` in `aisafe-flight-control` and the root) and add `make` for `scomp` | 1 h |
-| P1 | Create `docs/readme.md` (or fix the README link) pointing to this index | 10 min |
 | P2 | Merge or cross-link the two `us_107/111/112` document sets | 30 min |
 | P2 | Change `hbm2ddl.auto` from `create` to `update` (or `validate`) for any non-demo use | 15 min |
 | P2 | Add document folders for US044 and US086 | 1 h |

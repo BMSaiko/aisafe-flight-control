@@ -41,21 +41,21 @@ Ids citados no código mas sem pasta de documentação: **US044, US086** (lado s
 
 ## 3. Testes e CI
 
-- **CI** ([maven-ci.yml](../.github/workflows/maven-ci.yml)): em push/PR para `master`/`main` e todas as noites (02:00 UTC), JDK 21, corre `mvn -B clean verify --file eapli.base/pom.xml` e publica os relatórios Surefire e JaCoCo. Compila **só o `eapli.base`** (o framework de exemplo), não o `aisafe-flight-control`, o `lprog`, o `aisafe-logging-server` nem o `scomp` (achado 3).
+- **CI** ([maven-ci.yml](../.github/workflows/maven-ci.yml)): em push/PR para `master`/`main` e todas as noites (02:00 UTC), JDK 21. Jobs em paralelo verificam `eapli.base`, `lprog` (com o testador de voos em C), `aisafe-logging-server` e `aisafe-flight-control`, e compilam o `scomp`. Os relatórios Surefire e JaCoCo são publicados.
 - **Java**: ~880 métodos de teste nos módulos AISafe (acima). Há testes de aceitação do back-office (8 ficheiros versionados com "acceptance" no nome).
-- **C**: sem testes automáticos; os `scomp/config/*.cfg` são entradas de cenários (colisões, stress, parâmetros inválidos) usadas manualmente ([README-sprint3 §4](../scomp/README-sprint3.md)).
+- **C**: o testador de voos do `lprog` tem verificações próprias (`make test`); o `scomp` não tem testes automáticos; os `scomp/config/*.cfg` são entradas de cenários (colisões, stress, parâmetros inválidos) usadas manualmente ([README-sprint3 §4](../scomp/README-sprint3.md)).
 
 ## 4. Achados verificados
 
 | # | Achado | Evidência |
 |---|---|---|
-| 1 | O README do projeto remete para `docs/readme.md`; esse ficheiro não existe em `docs/` | `ls docs/*.md` |
+| 1 | Corrigido em dezembro de 2026: o README do projeto remetia para `docs/readme.md`, que não existe; agora liga a este índice | README |
 | 2 | A documentação do mesmo id de história está dividida por duas árvores: `docs/us_107`, `us_111`, `us_112` e `scomp/docs/us_107`, `us_111`, `us_112` têm conteúdo diferente | `diff` |
-| 3 | A CI só compila o `eapli.base`; os módulos Java AISafe, a gramática ANTLR e o simulador em C não são compilados nem testados no pipeline | `maven-ci.yml` |
+| 3 | Corrigido em dezembro de 2026: a CI só compilava o `eapli.base`; agora cobre os módulos Java AISafe, a gramática ANTLR e os dois componentes em C | `maven-ci.yml` |
 | 4 | A unidade de persistência usa uma base H2 em ficheiro (`jdbc:h2:./database/aisafe`) com `hibernate.hbm2ddl.auto=create`, ou seja o esquema é recriado a cada arranque; utilizador `sa` | `aisafe.persistence.impl/.../persistence.xml` |
 | 5 | Os scripts de cloud usam por omissão a VM cloud do ISEP da equipa (nome e IP, acessíveis só na VPN da universidade); as passwords vêm do painel DEI Cloud e não são guardadas | `scripts/run-cloud.sh`, `deploy-to-cloud.sh` |
 | 6 | `libs/` está vazia (o README diz que os `libs/*.jar` ficaram de fora) e um ficheiro de teste com caminho muito longo não foi extraído no Windows, por isso os builds em Windows não o têm | notas do README, `ls libs` |
-| 7 | O `eapli.base` é uma cópia do framework de exemplo da cadeira (módulos `exemplo.*`) e não código do próprio projeto; é o que a CI exercita | `eapli.base/` |
+| 7 | O `eapli.base` é uma cópia do framework de exemplo da cadeira (módulos `exemplo.*`) e não código do próprio projeto | `eapli.base/` |
 | 8 | O Sprint 3 do SCOMP produz dois relatórios (por processo na US109 e por thread na US111) e usa interpolação linear entre waypoints em vez das fórmulas físicas dos requisitos; ambos são indicados pela equipa como limitações conhecidas | [README-sprint3](../scomp/README-sprint3.md) §3 |
 | 9 | O texto mistura inglês e português (as notas do SCOMP e as atas de reunião estão em grande parte em português) | ficheiros |
 | 10 | Vários ficheiros Markdown usam fins de linha CRLF (os READMEs e o glossário, por exemplo) enquanto o `.gitattributes` tem `* text=auto`, o que explica os avisos LF→CRLF do Git no Windows | `.gitattributes`, `grep -c $'\r'` |
@@ -64,8 +64,6 @@ Ids citados no código mas sem pasta de documentação: **US044, US086** (lado s
 
 | Prioridade | Melhoria | Esforço |
 |---|---|---|
-| P1 | Apontar a CI aos módulos AISafe (`mvn -B verify` em `aisafe-flight-control` e na raiz) e acrescentar `make` para o `scomp` | 1 h |
-| P1 | Criar `docs/readme.md` (ou corrigir a ligação do README) a apontar para este índice | 10 min |
 | P2 | Fundir ou ligar entre si os dois conjuntos de documentos `us_107/111/112` | 30 min |
 | P2 | Mudar `hbm2ddl.auto` de `create` para `update` (ou `validate`) em qualquer uso que não seja demo | 15 min |
 | P2 | Acrescentar pastas de documentação para US044 e US086 | 1 h |

@@ -44,11 +44,11 @@
 
 ## Running
 ```bash
-mvn clean install                 # root: eapli.base + lprog (ANTLR grammar)
+mvn clean install -Pwith-c        # root: eapli.base + lprog (ANTLR grammar and C tester)
 cd aisafe-flight-control && mvn clean install
 cd ../scomp && make               # C simulator
 ```
-See `docs/readme.md` for the planning and technical documentation.
+See [docs/INDEX.md](docs/INDEX.md) for the planning and technical documentation.
 
 ## Notes
 - One test file with a very long path (`InsertWeatherDataInFlightPlanUiAcceptanceTest.java`) could not be checked out on Windows and is not included.
@@ -56,9 +56,9 @@ See `docs/readme.md` for the planning and technical documentation.
 
 ## Documentation
 
-- [Documentation audit](../docs/AUDIT.md#aisafe-flight-control) — status and gaps for this project
+- [Documentation audit](https://github.com/BMSaiko/portfolio/blob/main/docs/AUDIT.md#aisafe-flight-control) — status and gaps for this project
 - [Index and traceability](docs/INDEX.md) — US family → docs → code → tests, CI, findings
-- [Setup](docs/SETUP.md) — build and run per component (not tested)
+- [Setup](docs/SETUP.md) — build and run per component (Java modules and C builds tested on Linux)
 - [Global artefacts (use cases, meetings, requirements)](docs/global-artifacts/)
 - [Glossary](docs/global-artifacts/glossary.md)
 - [Cloud testing](docs/global-artifacts/CLOUD_TESTING.md)
