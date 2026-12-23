@@ -76,13 +76,15 @@ class US074RouteUiTest {
 
     @Test
     void us074CreateFlightPlanShouldRejectRouteAfterDeactivationDate() {
+        LocalDate deactivationDate = LocalDate.now().plusMonths(1);
+        LocalDate departureDate = deactivationDate.plusDays(9);
         FlightRoute deactivatedRoute = route("TP777");
-        deactivatedRoute.deactivateFrom(LocalDate.of(2026, 7, 1));
+        deactivatedRoute.deactivateFrom(deactivationDate);
 
         CapturingCreateFlightPlanController controller =
                 new CapturingCreateFlightPlanController(authService, List.of(deactivatedRoute));
         controller.errorToThrow = new IllegalStateException(
-                "Route TP777 is deactivated from 2026-07-01 and cannot be used on 2026-07-10.");
+                "Route TP777 is deactivated from " + deactivationDate + " and cannot be used on " + departureDate + ".");
 
         CreateFlightPlanUI ui = new CreateFlightPlanUI(controller);
 
@@ -91,7 +93,7 @@ class US074RouteUiTest {
                         "1",
                         "CS-TKX",
                         "pilot@aisafe.com",
-                        "2026-07-10 10:00",
+                        departureDate + " 10:00",
                         "12000") + "\n",
                 ui::show);
 
@@ -99,8 +101,8 @@ class US074RouteUiTest {
         assertEquals("TP777", controller.capturedDto.routeDesignator);
         assertTrue(console.output.contains("Available routes:"));
         assertTrue(console.output.contains("TP777"));
-        assertTrue(console.output.contains("deactivated from 2026-07-01"));
-        assertTrue(console.output.contains("ERROR: Route TP777 is deactivated from 2026-07-01"));
+        assertTrue(console.output.contains("deactivated from " + deactivationDate));
+        assertTrue(console.output.contains("ERROR: Route TP777 is deactivated from " + deactivationDate));
     }
 
     @Test
