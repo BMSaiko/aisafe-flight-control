@@ -55,12 +55,12 @@ class LogEntryTest {
     void ensureLogEntryJsonContainsAllFields() {
         LogEntry entry = new LogEntry(NOW, USER, IP, PORT, SERVICE, EVENT);
         String json = entry.toJson();
-        assertTrue(json.contains(""timestamp""));
-        assertTrue(json.contains(""username""));
-        assertTrue(json.contains(""clientIp""));
-        assertTrue(json.contains(""clientPort""));
-        assertTrue(json.contains(""service""));
-        assertTrue(json.contains(""event""));
+        assertTrue(json.contains("\"timestamp\""));
+        assertTrue(json.contains("\"username\""));
+        assertTrue(json.contains("\"clientIp\""));
+        assertTrue(json.contains("\"clientPort\""));
+        assertTrue(json.contains("\"service\""));
+        assertTrue(json.contains("\"event\""));
         assertTrue(json.contains(USER));
         assertTrue(json.contains(IP));
     }
